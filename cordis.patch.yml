@@ -14,4 +14,4 @@
         path: /v1
         mount: false
         lanPort: 3090
-        lanHost: 0.0.0.0
+        lanHost: 127.0.0.1

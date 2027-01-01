@@ -54,7 +54,7 @@ assert.deepEqual(both.stopped, ['alpha_a'], 'user stop kept')
 assert.deepEqual(both.expired, ['alpha_b'], 'gateway park kept')
 
 /* ---- routing contract, asserted against the source ---- */
-const src = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname.slice(1)), '..', 'lib', 'index.js'), 'utf8')
+const src = fs.readFileSync(new URL('../lib/index.js', import.meta.url), 'utf8')
 
 assert.ok(
   src.includes('const expiredMembers = new Set(group.expired ?? [])'),
