@@ -14,14 +14,14 @@ One port, one set of keys, all models. Any OpenAI-compatible client (OpenAI SDK,
 | 📌 Session stickiness | One conversation pins to one candidate, preserving upstream prompt caches |
 | 📊 Usage charts | Heatmap, trend, hourly bars; filter by **key / provider / model**; 90-day persisted stats |
 | 🔑 API keys | SHA-256 at rest, plaintext shown once; deleting the last key keeps the endpoint locked |
-| 🌐 LAN access | Standalone listener on all interfaces (default port `3090`, editable in the page); the DSH UI itself stays private |
+| 🌐 LAN access | Standalone listener on `127.0.0.1:3090` by default, with opt-in LAN access; the DSH UI itself stays private |
 | 🎛 Sidebar page | Overview / Models / Groups / Keys tabs; add aliases and group membership right on a model row |
 
 ## Compatibility
 
 | | |
 |---|---|
-| DeepSeek Harness | `0.1.5-rc.2` through `0.2.x`, prereleases included |
+| DeepSeek Harness | `0.1.5-rc.2` through `0.4.x`, prereleases included |
 | Node.js | `^22.19.0 \|\| >=24` (built-in `node:sqlite`) |
 
 Official `@deepseek-ai/*` packages are declared as `peerDependencies` and come from DSH; the plugin ships no copy of them.
@@ -40,7 +40,7 @@ dsh plugin --profile web add /absolute/path/dsh-one-gateway
 
 Then open the **One Gateway** page in the sidebar.
 
-> ⚠️ The standalone port is open to the whole network by default. **Create an API key on the Keys tab** before letting other devices in.
+> The default listener is local only. **Create an API key on the Keys tab** before setting `lanHost` to a LAN address. Explicit settings (including `0.0.0.0`) still apply. Do not expose the HTTP listener directly to the Internet.
 
 ## Usage
 
@@ -48,7 +48,7 @@ Then open the **One Gateway** page in the sidebar.
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="http://<host-ip>:3090/v1",
+    base_url="http://127.0.0.1:3090/v1",
     api_key="sk-dshgw-...",
 )
 
@@ -82,7 +82,7 @@ Override by id in the profile's `cordis.patch.yml`:
   config:
     path: /v1          # mount point
     lanPort: 3090      # standalone port; false disables; 0 = random
-    lanHost: 0.0.0.0   # bind address
+    lanHost: 127.0.0.1 # bind address
     apiKeys: []        # fixed keys (enforced alongside page-created keys)
     providers: []      # expose only these providers; empty = all
     autoAlias: true    # derive default aliases at startup

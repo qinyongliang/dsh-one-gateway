@@ -541,6 +541,8 @@ async function main() {
     })
     assert.equal(second.routes.get('/v1'), undefined, 'mount:false must not register on the DSH web server')
     assert.ok(!second.routes.has('/v1'), 'no /v1 route on the DSH server')
+    const status = await settingsCall(second.fetchRoutes, 'status')
+    assert.equal(status.value.lan.host, '127.0.0.1')
     await second.stop()
     console.log('PASS mount:false keeps /v1 off the DSH web server')
   }

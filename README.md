@@ -14,14 +14,14 @@
 | 📌 会话粘滞 | 同一会话固定命中同一候选模型，保住上游 prompt cache |
 | 📊 调用图表 | 热力图、趋势线、小时柱状；按 **密钥 / Provider / 模型** 筛选；90 天统计落盘 |
 | 🔑 API 密钥 | SHA-256 存储，明文仅创建时显示一次；删最后一把密钥仍保持锁定 |
-| 🌐 全网访问 | 独立端口监听所有网卡（默认 `3090`，页面可改）；不暴露 DSH 界面本身 |
+| 🌐 独立端口 | 默认仅监听本机 `127.0.0.1:3090`，可配置局域网访问；不暴露 DSH 界面本身 |
 | 🎛 侧栏管理页 | 总览 / 模型 / 分组 / 密钥 四个标签页；模型行内直接加别名、加入分组 |
 
 ## 兼容性
 
 | | |
 |---|---|
-| DeepSeek Harness | `0.1.5-rc.2` 起至 `0.2.x`（含各预发布构建） |
+| DeepSeek Harness | `0.1.5-rc.2` 起至 `0.4.x`（含预发布版） |
 | Node.js | `^22.19.0 \|\| >=24`（依赖内置 `node:sqlite`） |
 
 官方 `@deepseek-ai/*` 包声明为 `peerDependencies`，由 DSH 提供，插件不带自己的副本。
@@ -40,7 +40,7 @@ dsh plugin --profile web add /绝对路径/dsh-one-gateway
 
 安装后打开左侧栏 **模型网关** 页面。
 
-> ⚠️ 独立端口默认对全网开放。**先在「密钥」页创建一把 API 密钥**，再让其他设备接入。
+> 默认只允许本机连接。**先在「密钥」页创建 API 密钥**，再将 `lanHost` 改为指定的局域网地址。已有显式设置（包括 `0.0.0.0`）仍生效。请勿直接向公网开放 HTTP 端口。
 
 ## 调用
 
@@ -48,7 +48,7 @@ dsh plugin --profile web add /绝对路径/dsh-one-gateway
 from openai import OpenAI
 
 client = OpenAI(
-    base_url="http://<本机IP>:3090/v1",
+    base_url="http://127.0.0.1:3090/v1",
     api_key="sk-dshgw-...",
 )
 
@@ -89,7 +89,7 @@ curl http://127.0.0.1:3090/v1/chat/completions \
   config:
     path: /v1          # 独立监听上的挂载点
     lanPort: 3090      # 独立端口；false 关闭；0 随机
-    lanHost: 0.0.0.0   # 监听地址
+    lanHost: 127.0.0.1 # 监听地址
     mount: false       # 是否同时挂到 DSH 自己的端口；默认在配置了 lanPort 时为 false
     apiKeys: []        # 固定密钥（与页面创建的密钥同时生效）
     providers: []      # 只暴露这些 provider；空 = 全部
